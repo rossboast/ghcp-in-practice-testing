@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Members — Library</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    form { display: grid; gap: 0.5rem; max-width: 400px; margin: 1rem 0; }
+    input { padding: 0.4rem; font-size: 1rem; }
+    button { padding: 0.4rem 1rem; }
+    ul { padding: 0; list-style: none; }
+    li { padding: 0.4rem 0; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/books">Books</a>
+    <a href="/members">Members</a>
+    <a href="/loans">Loans</a>
+  </nav>
+
+  <h1 data-testid="page-title">Members</h1>
+
+  <form data-testid="add-member-form" id="add-member-form">
+    <input data-testid="member-name-input" id="name" name="name" placeholder="Full name" required />
+    <button type="submit">Add Member</button>
+  </form>
+
+  <ul data-testid="member-list" id="member-list"></ul>
+
+  <script>
+    async function loadMembers() {
+      const res = await fetch('/api/members')
+      const members = await res.json()
+      const list = document.getElementById('member-list')
+      list.innerHTML = members.map(m =>
+        `<li data-testid="member-item">${m.name}</li>`
+      ).join('')
+    }
+
+    document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const form = e.target
+      await fetch('/api/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.name.value }),
+      })
+      form.reset()
+      await loadMembers()
+    })
+
+    loadMembers()
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books — Library</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    form { display: grid; gap: 0.5rem; max-width: 400px; margin: 1rem 0; }
+    input { padding: 0.4rem; font-size: 1rem; }
+    button { padding: 0.4rem 1rem; }
+    ul { padding: 0; list-style: none; }
+    li { padding: 0.4rem 0; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/books">Books</a>
+    <a href="/members">Members</a>
+    <a href="/loans">Loans</a>
+  </nav>
+
+  <h1 data-testid="page-title">Books</h1>
+
+  <form data-testid="add-book-form" id="add-book-form">
+    <input data-testid="book-title-input" id="title" name="title" placeholder="Title" required />
+    <input data-testid="book-author-input" id="author" name="author" placeholder="Author" required />
+    <input data-testid="book-isbn-input" id="isbn" name="isbn" placeholder="ISBN" />
+    <input data-testid="book-copies-input" id="copiesTotal" name="copiesTotal" type="number" placeholder="Total copies" min="1" value="1" required />
+    <button type="submit">Add Book</button>
+  </form>
+
+  <ul data-testid="book-list" id="book-list"></ul>
+
+  <script>
+    async function loadBooks() {
+      const res = await fetch('/api/books')
+      const books = await res.json()
+      const list = document.getElementById('book-list')
+      list.innerHTML = books.map(b =>
+        `<li data-testid="book-item"><strong>${b.title}</strong> by ${b.author} — ${b.copiesAvailable}/${b.copiesTotal} available</li>`
+      ).join('')
+    }
+
+    document.getElementById('add-book-form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const form = e.target
+      const data = {
+        title: form.title.value,
+        author: form.author.value,
+        isbn: form.isbn.value,
+        copiesTotal: parseInt(form.copiesTotal.value),
+        copiesAvailable: parseInt(form.copiesTotal.value),
+      }
+      await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      form.reset()
+      await loadBooks()
+    })
+
+    loadBooks()
+  </script>
+</body>
+</html>

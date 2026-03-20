@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loans — Library</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    form { display: grid; gap: 0.5rem; max-width: 400px; margin: 1rem 0; }
+    select, input { padding: 0.4rem; font-size: 1rem; }
+    button { padding: 0.4rem 1rem; cursor: pointer; }
+    ul { padding: 0; list-style: none; }
+    li { padding: 0.6rem 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+    .error { color: red; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/books">Books</a>
+    <a href="/members">Members</a>
+    <a href="/loans">Loans</a>
+  </nav>
+
+  <h1 data-testid="page-title">Loans</h1>
+
+  <h2>Borrow a Book</h2>
+  <form data-testid="borrow-form" id="borrow-form">
+    <select data-testid="borrow-member-select" id="memberId" name="memberId" required>
+      <option value="">-- Select member --</option>
+    </select>
+    <select data-testid="borrow-book-select" id="bookId" name="bookId" required>
+      <option value="">-- Select book --</option>
+    </select>
+    <button type="submit">Borrow</button>
+    <span class="error" id="borrow-error"></span>
+  </form>
+
+  <h2>Active Loans</h2>
+  <ul data-testid="loan-list" id="loan-list"></ul>
+
+  <script>
+    async function loadOptions() {
+      const [membersRes, booksRes] = await Promise.all([
+        fetch('/api/members'),
+        fetch('/api/books'),
+      ])
+      const members = await membersRes.json()
+      const books = await booksRes.json()
+
+      const memberSelect = document.getElementById('memberId')
+      members.forEach(m => {
+        const opt = document.createElement('option')
+        opt.value = m.id
+        opt.textContent = m.name
+        memberSelect.appendChild(opt)
+      })
+
+      const bookSelect = document.getElementById('bookId')
+      books.forEach(b => {
+        const opt = document.createElement('option')
+        opt.value = b.id
+        opt.textContent = `${b.title} (${b.copiesAvailable} available)`
+        opt.disabled = b.copiesAvailable === 0
+        bookSelect.appendChild(opt)
+      })
+    }
+
+    async function loadLoans() {
+      const res = await fetch('/api/loans')
+      const loans = await res.json()
+      const list = document.getElementById('loan-list')
+      list.innerHTML = loans
+        .filter(l => !l.returnedAt)
+        .map(l =>
+          `<li data-testid="loan-item">
+            Loan ${l.id.slice(0, 8)}… — Due: ${new Date(l.dueAt).toLocaleDateString()}
+            <button data-testid="return-button" onclick="returnLoan('${l.id}')">Return</button>
+          </li>`
+        ).join('')
+    }
+
+    async function returnLoan(loanId) {
+      await fetch('/api/loans/return', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ loanId }),
+      })
+      await loadLoans()
+      await loadOptions()
+    }
+
+    document.getElementById('borrow-form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const form = e.target
+      const errorEl = document.getElementById('borrow-error')
+      errorEl.textContent = ''
+
+      const res = await fetch('/api/loans/borrow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ memberId: form.memberId.value, bookId: form.bookId.value }),
+      })
+
+      if (!res.ok) {
+        const body = await res.json()
+        errorEl.textContent = body.error ?? 'Borrow failed'
+        return
+      }
+
+      form.reset()
+      await loadLoans()
+      await loadOptions()
+    })
+
+    loadOptions()
+    loadLoans()
+  </script>
+</body>
+</html>
