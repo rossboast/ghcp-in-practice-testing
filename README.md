@@ -14,7 +14,7 @@ The prompts encode testing strategies at various levels of the test pyramid (e.g
 | `.github/prompts/create-unit-tests.prompt.md` | Generate focused unit tests for a class or function aswell as writing tests before the implementation code |
 | `.github/prompts/create-integration-tests.prompt.md` | Generate Supertest API integration tests |
 | `.github/prompts/create-e2e-tests.prompt.md` | Generate Playwright end-to-end tests |
-| `.github/agents/test-reviewer.agent.md` | Review tests for missing edge cases, brittle assertions, over-mocking |
+| `.github/agents/test-reviewer.agent.md` | Review tests for missing edge cases, brittle assertions, over-mocking. Uses a different model to that used by the prompts for a second opinion |
 | `.github/agents/bdd-planner.agent.md` | Convert BDD scenarios (Given/When/Then) into a test plan |
 | `.github/agents/bdd-test-writer.agent.md` | Write failing tests from a BDD plan (red phase) |
 | `.github/agents/bdd-implementer.agent.md` | Implement production code to make BDD tests pass (green phase) |
