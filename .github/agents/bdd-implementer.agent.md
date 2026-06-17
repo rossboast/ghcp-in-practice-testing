@@ -3,7 +3,7 @@ name: bdd-implementer
 description: "Implements production code to make failing BDD tests pass — follows red-green-refactor."
 argument-hint: "Say 'make the tests pass' or describe what needs implementing"
 model: GPT-5.3-Codex
-tools: ['codebase', 'readFile', 'fileSearch', 'textSearch', 'usages', 'problems', 'changes', 'editFiles', 'runTerminal', 'terminalLastCommand']
+tools: [execute/runInTerminal, read/problems, read/readFile, read/terminalLastCommand, edit/editFiles, search/codebase, search/fileSearch, search/textSearch, search/usages]
 handoffs:
   - label: "Review Tests"
     agent: test-reviewer

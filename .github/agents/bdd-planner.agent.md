@@ -3,7 +3,7 @@ name: bdd-planner
 description: "Accepts BDD scenarios (Given/When/Then) and produces a detailed test plan — does NOT write code."
 argument-hint: "Paste or reference your BDD scenarios here"
 model: GPT-5.3-Codex
-tools: ['codebase', 'readFile', 'fileSearch', 'textSearch', 'usages', 'problems', 'fetch']
+tools: ['search/codebase', 'read/readFile', 'search/fileSearch', 'search/textSearch', 'search/usages', 'read/problems', 'web/fetch']
 handoffs:
   - label: "Write Tests"
     agent: bdd-test-writer

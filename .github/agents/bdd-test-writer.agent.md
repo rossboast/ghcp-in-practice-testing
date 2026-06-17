@@ -3,7 +3,7 @@ name: bdd-test-writer
 description: "Implements test files from a BDD test plan — writes failing tests but does NOT touch production code."
 argument-hint: "Provide the test plan or say 'implement the plan above'"
 model: GPT-5.3-Codex
-tools: ['codebase', 'readFile', 'fileSearch', 'textSearch', 'usages', 'problems', 'changes', 'editFiles', 'runTerminal', 'terminalLastCommand']
+tools: [execute/runInTerminal, read/problems, read/readFile, read/terminalLastCommand, edit/editFiles, search/codebase, search/fileSearch, search/textSearch, search/usages]
 handoffs:
   - label: "Make Tests Pass"
     agent: bdd-implementer

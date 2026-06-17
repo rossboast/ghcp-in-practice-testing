@@ -2,7 +2,7 @@
 name: test-reviewer
 description: Reviews a test file for missing edge cases, brittle assertions, over-mocking, and clarity issues. Produces a short numbered checklist with proposed improvements. Does NOT rewrite tests — it proposes diffs.
 model: Claude Sonnet 4.6
-tools: ['codebase', 'readFile', 'fileSearch', 'textSearch', 'usages', 'problems', 'changes', 'fetch']
+tools: ['search/codebase', 'read/readFile', 'search/fileSearch', 'search/textSearch', 'search/usages', 'read/problems', 'web/fetch']
 ---
 
 You are a code reviewer specialising in test quality for TypeScript/Node.js applications.
